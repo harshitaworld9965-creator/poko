@@ -1,0 +1,118 @@
+.buddy {
+  position: relative;
+  width: min(78vw, 380px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.buddy__react,
+.buddy__breathe {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.buddy__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  user-select: none;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.buddy__img--active {
+  opacity: 1;
+}
+
+/* soft lamp / sunlight glow behind Poko */
+.buddy__glow {
+  position: absolute;
+  inset: 8% 10% 18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+  filter: blur(8px);
+  transition: background 1s ease;
+}
+
+.buddy__shadow {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 2%;
+  height: 7%;
+  border-radius: 50%;
+  background: var(--floor-shadow);
+  filter: blur(6px);
+  z-index: 0;
+}
+
+.buddy__bubble {
+  position: absolute;
+  bottom: 94%;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 3;
+  max-width: 86%;
+  width: max-content;
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border-radius: 1.2rem;
+  background: var(--bubble);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 6px 20px var(--shadow);
+}
+
+.buddy__bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  translate: -50% 0;
+  border: 8px solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--bubble);
+}
+
+/* Poko is a button you can tap to pet */
+.buddy__pet {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 40%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.buddy__pet:focus-visible {
+  outline: 3px dashed var(--accent);
+  outline-offset: -6%;
+}
+
+.buddy__hearts {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.buddy__heart {
+  position: absolute;
+  translate: -50% -50%;
+  line-height: 1;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  will-change: transform, opacity;
+}

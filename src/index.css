@@ -1,0 +1,93 @@
+/* Colours live in CSS variables, so day/night is just a swap
+   of values on <html data-theme="..."> (set by useDayNight). */
+
+:root,
+:root[data-theme='day'] {
+  --bg-top: #fbf3e6;
+  --bg-bottom: #f1dfc6;
+  --glow: rgba(255, 214, 150, 0.55);
+  --ink: #4a3328;
+  --ink-soft: #8a6d5c;
+  --card: rgba(255, 250, 243, 0.86);
+  --card-border: rgba(150, 100, 70, 0.14);
+  --bubble: #fffaf3;
+  --field: #fffdf9;
+  --accent: #b5483d; /* Poko's hoodie red */
+  --accent-ink: #fff8f1;
+  --accent-soft: #f3d6c8;
+  --break: #7b9a5a; /* the little plant */
+  --shadow: rgba(110, 70, 40, 0.14);
+  --floor-shadow: rgba(110, 70, 40, 0.18);
+  --wood: #c98a55;
+  --wood-dark: #a76c3e;
+  --cup: #f7ead7;
+  --cup-line: #8a5a3c;
+  --steam: rgba(138, 90, 60, 0.45);
+  --star-opacity: 0;
+}
+
+:root[data-theme='night'] {
+  --bg-top: #1d1a26;
+  --bg-bottom: #2c2230;
+  --glow: rgba(255, 190, 110, 0.32);
+  --ink: #f6e9da;
+  --ink-soft: #c2ad9b;
+  --card: rgba(52, 42, 52, 0.82);
+  --card-border: rgba(255, 220, 180, 0.1);
+  --bubble: #fff4e4;
+  --field: rgba(255, 245, 230, 0.07);
+  --accent: #e0745f;
+  --accent-ink: #2a1c1a;
+  --accent-soft: rgba(224, 116, 95, 0.2);
+  --break: #a4c27e;
+  --shadow: rgba(0, 0, 0, 0.35);
+  --floor-shadow: rgba(0, 0, 0, 0.45);
+  --wood: #9c6a45;
+  --wood-dark: #74492c;
+  --cup: #f3e2cb;
+  --cup-line: #6e4630;
+  --steam: rgba(255, 235, 210, 0.45);
+  --star-opacity: 1;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  font-family: 'Nunito', system-ui, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+  background-attachment: fixed;
+  transition: background 1s ease, color 1s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* the bubble stays readable on both themes */
+:root[data-theme='night'] .buddy__bubble {
+  color: #4a3328;
+}
