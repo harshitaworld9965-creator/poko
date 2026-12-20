@@ -1,6 +1,6 @@
 // A little wooden shelf with one chai cup per finished session today.
 
-function Cup() {
+export function Cup() {
   return (
     <svg viewBox="0 0 40 44" className="cup__svg" aria-hidden="true">
       <path className="cup__steam" d="M15 10c-3-3 3-5 0-8M23 10c-3-3 3-5 0-8" />

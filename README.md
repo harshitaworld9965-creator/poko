@@ -44,6 +44,16 @@ Push to GitHub and import it on Vercel. It's a plain Vite app with no settings o
 
 Tap Poko and he squishes, hearts float up, and he says a line that matches what you're doing (focus, break, etc.).
 
+## Focus history
+
+Tap 📖 in the top bar to see every finished session, grouped by day: what you worked on, how long, what time, and which buddy was with you. It also shows your total for the last 7 days and all time.
+
+History is saved **on this device** (localStorage, one key per day: `poko-shelf-YYYY-MM-DD`), so your phone and tablet each have their own.
+- **Download backup** saves everything as a `.json` file.
+- **Restore** merges a backup into this device's history. Sessions already there are skipped, so restoring twice is safe. Use it to move history between devices.
+
+Code: `src/lib/history.js` (reading, backup, restore) and `src/components/History.jsx` (the screen).
+
 ## Buddies
 
 Pick your study buddy in the app under **Who's studying with you?**

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Buddy from './components/Buddy'
 import SessionSetup from './components/SessionSetup'
 import SessionPanel from './components/SessionPanel'
@@ -6,6 +6,7 @@ import ChaiShelf from './components/ChaiShelf'
 import SoundBar from './components/SoundBar'
 import EnergyBar from './components/EnergyBar'
 import BuddyPicker from './components/BuddyPicker'
+import History from './components/History'
 import { BUDDIES } from './components/buddies'
 import { useTimer, formatTime } from './hooks/useTimer'
 import { useAway } from './hooks/useAway'
@@ -98,7 +99,8 @@ function awayText(ms, b) {
 export default function App() {
   const theme = useDayNight()
   const { away, lastReturn } = useAway()
-  const { cups, addCup, totalMinutes } = useChaiShelf()
+  const { cups, addCup, totalMinutes, reload } = useChaiShelf()
+  const [showHistory, setShowHistory] = useState(false)
 
   const [choice, setChoice] = useState(START_CHOICE)
   const [buddyId, setBuddyId] = useState(START_BUDDY)
@@ -144,7 +146,7 @@ export default function App() {
     onFinish: () => {
       if (phase === 'focus') {
         if (!muted) playChime('focus')
-        addCup({ task: settings.task, minutes: settings.focusMin })
+        addCup({ task: settings.task, minutes: settings.focusMin, buddy: buddyId })
         setPhase('celebrate')
         say(pick(LINES.done, buddy), 0)
       } else if (phase === 'break') {
@@ -206,6 +208,8 @@ export default function App() {
     const lines = kind === 'snack' ? buddy.snackLines : LINES.moment[kind]
     if (lines) say(pick(lines, buddy), kind.startsWith('friend-') ? 5000 : 3200)
   }
+
+  const closeHistory = useCallback(() => setShowHistory(false), [])
 
   function toggleMute() {
     setMuted((m) => {
@@ -307,6 +311,15 @@ export default function App() {
           <button
             type="button"
             className="icon-btn"
+            onClick={() => setShowHistory(true)}
+            aria-label="Focus history"
+            title="Focus history"
+          >
+            📖
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
             onClick={toggleMute}
             aria-pressed={muted}
             aria-label={muted ? 'Turn chimes on' : 'Mute chimes'}
@@ -357,6 +370,8 @@ export default function App() {
       </main>
 
       <ChaiShelf cups={cups} totalMinutes={totalMinutes} />
+
+      {showHistory && <History onClose={closeHistory} onRestored={reload} />}
     </div>
   )
 }

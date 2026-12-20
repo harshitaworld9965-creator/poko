@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { load, save, todayKey } from '../lib/storage'
 
 // Today's finished focus sessions, one chai cup each.
-// Stored per day, so the shelf starts empty every morning.
+// Stored per day, so the shelf starts empty every morning,
+// and older days stay saved for the History screen.
 
 export function useChaiShelf() {
   const [day, setDay] = useState(todayKey)
@@ -20,18 +21,23 @@ export function useChaiShelf() {
     return () => clearInterval(id)
   }, [day])
 
-  function addCup({ task, minutes }) {
-    setCups((prev) => {
-      const next = [
-        ...prev,
-        { id: Date.now(), task: task || 'Focus time', minutes, finishedAt: Date.now() },
-      ]
-      save(`poko-shelf-${day}`, next)
-      return next
-    })
+  function addCup({ task, minutes, buddy }) {
+    // build and save the cup first, then show it
+    const now = Date.now()
+    const cup = { id: now, task: task || 'Focus time', minutes, finishedAt: now, buddy }
+    const key = `poko-shelf-${todayKey()}`
+    const next = [...load(key, []), cup]
+    save(key, next)
+    setDay(todayKey())
+    setCups(next)
+  }
+
+  // re-read today's cups (e.g. after restoring a backup)
+  function reload() {
+    setCups(load(`poko-shelf-${todayKey()}`, []))
   }
 
   const totalMinutes = cups.reduce((sum, c) => sum + c.minutes, 0)
 
-  return { cups, addCup, totalMinutes }
+  return { cups, addCup, totalMinutes, reload }
 }
