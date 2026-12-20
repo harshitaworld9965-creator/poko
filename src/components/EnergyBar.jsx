@@ -1,4 +1,4 @@
-// How lively Poko is: how often he changes what he's doing.
+// How lively the buddy is: how often he changes what he's doing.
 
 const OPTIONS = [
   { id: 'calm', label: 'Calm', icon: '😌', hint: 'Changes every couple of minutes' },
@@ -6,13 +6,13 @@ const OPTIONS = [
   { id: 'playful', label: 'Playful', icon: '🤪', hint: 'Never sits still' },
 ]
 
-export default function EnergyBar({ energy, onChange }) {
+export default function EnergyBar({ energy, onChange, buddyName = 'Poko' }) {
   const current = OPTIONS.find((o) => o.id === energy) ?? OPTIONS[0]
 
   return (
-    <section className="energybar card" aria-label="How lively Poko is">
-      <p className="energybar__title">Poko’s energy</p>
-      <div className="energybar__options" role="radiogroup" aria-label="Poko’s energy">
+    <section className="energybar card" aria-label={`How lively ${buddyName} is`}>
+      <p className="energybar__title">{buddyName}’s energy</p>
+      <div className="energybar__options" role="radiogroup" aria-label={`${buddyName}’s energy`}>
         {OPTIONS.map((opt) => (
           <button
             key={opt.id}

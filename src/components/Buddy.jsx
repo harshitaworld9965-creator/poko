@@ -1,24 +1,24 @@
 import { useRef } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
-import { ALL_POSES } from './pokoPoses'
+import { altFor } from './buddies'
 import { usePose } from '../hooks/usePose'
 import './Buddy.css'
 
 gsap.registerPlugin(useGSAP)
 
-// Every picture of Poko is on the page at once, stacked.
+// Every picture of the current buddy is on the page at once, stacked.
 // Changing pose only changes which one is visible, so there's
 // never a loading flicker — just a soft crossfade.
 
 const HEART_COLOURS = ['#f28b9b', '#ef6f84', '#f7a8b5', '#e8577a']
 
-export default function Buddy({ mood = 'idle', bubble = '', onPet, onSurprise, energy = 'calm' }) {
+export default function Buddy({ buddy, mood = 'idle', bubble = '', onPet, onMoment, energy = 'calm' }) {
   const scope = useRef(null)
-  const pose = usePose(mood, onSurprise, energy)
+  const poseKey = usePose(buddy, mood, onMoment, energy)
   const heartsRef = useRef(null)
 
-  // Tap Poko → a happy squish + hearts floating up.
+  // Tap the buddy → a happy squish + hearts floating up.
   const { contextSafe } = useGSAP({ scope })
   const pet = contextSafe((e) => {
     onPet?.()
@@ -115,7 +115,7 @@ export default function Buddy({ mood = 'idle', bubble = '', onPet, onSurprise, e
         }
       })
     },
-    { scope, dependencies: [pose.key] }
+    { scope, dependencies: [poseKey, buddy.id] }
   )
 
   // Speech bubble pops in whenever its text changes.
@@ -141,15 +141,20 @@ export default function Buddy({ mood = 'idle', bubble = '', onPet, onSurprise, e
 
       <div className="buddy__glow" aria-hidden="true" />
 
-      <button type="button" className="buddy__react buddy__pet" onClick={pet} aria-label={`Pet Poko. ${pose.alt}`}>
+      <button
+        type="button"
+        className="buddy__react buddy__pet"
+        onClick={pet}
+        aria-label={`Pet ${buddy.name}. ${altFor(buddy, poseKey)}`}
+      >
         <div className="buddy__breathe">
-          {ALL_POSES.map((img) => (
+          {Object.entries(buddy.pics).map(([key, src]) => (
             <img
-              key={img.key}
-              src={img.src}
+              key={`${buddy.id}-${key}`}
+              src={src}
               alt=""
               aria-hidden="true"
-              className={`buddy__img ${img.key === pose.key ? 'buddy__img--active' : ''}`}
+              className={`buddy__img ${key === poseKey ? 'buddy__img--active' : ''}`}
               draggable="false"
               decoding="async"
             />

@@ -1,6 +1,6 @@
-# Poko · study buddy 🐼
+# Poko · study buddy 🐼🦦
 
-A cute body-doubling focus app. Poko works at his little desk while you work.
+A cute body-doubling focus app. Your buddy (Poko the panda or Miso the otter) works at their little desk while you work.
 
 ## Run it
 
@@ -27,7 +27,7 @@ Push to GitHub and import it on Vercel. It's a plain Vite app with no settings o
 ## Files
 
 - `src/App.jsx`: the state machine. Decides *what is happening*.
-- `src/components/Buddy.jsx`: decides only *how Poko looks*. All 5 images are stacked and crossfaded, and GSAP adds the breathing, wiggle and speech bubble.
+- `src/components/Buddy.jsx`: decides only *how the buddy looks*. All of the buddy's pictures are stacked and crossfaded, and GSAP adds the breathing, wiggle and speech bubble.
 - `src/components/SessionSetup.jsx`: the "what are you working on?" form.
 - `src/components/SessionPanel.jsx`: timer, progress bar, pause and stop.
 - `src/components/ChaiShelf.jsx`: today's finished sessions as little cups.
@@ -44,27 +44,28 @@ Push to GitHub and import it on Vercel. It's a plain Vite app with no settings o
 
 Tap Poko and he squishes, hearts float up, and he says a line that matches what you're doing (focus, break, etc.).
 
-## Poko's poses
+## Buddies
 
-`src/components/pokoPoses.js` lists every picture (`PICS`) and which ones Poko can use at each moment (`POOLS`):
+Pick your study buddy in the app under **Who's studying with you?**
+- 🐼 **Poko** the panda: 26 pictures, including friends who visit
+- 🦦 **Miso** the otter: 15 pictures, with a pink accent colour
 
-| Moment | Pictures |
-|---|---|
-| Start screen | everything except sleeping and cheering (12) |
-| Focusing | typing, reading, writing, thinking, chai, cookie, head tilt, bamboo, sneeze, stretch (10) |
-| You left the tab | asleep, napping |
-| Chai break | chai, cookie, bamboo, stretch, wave, head tilt, smiling |
-| Session done | cheering, waving |
+Everything is set up in `src/components/buddies.js`:
+- Pictures are loaded automatically from `src/assets/buddies/<buddy>/`. The file name says what the picture is (`idle`, `working-read`, `done-dance`, `friend-cat`…).
+- `POOLS` says which pictures can appear at each moment. A buddy simply skips any picture they don't have.
+- `src/hooks/usePose.js` shuffles each pool like a deck of cards, so every picture shows once before any repeats. `snack`, `sneeze` and `stretch` are quick moments with a line.
+- **Friends:** any picture named `friend-…` is a rare visit (about 1 in 8 changes) while waiting, focusing or on a break, and the buddy comments on it.
 
-`src/hooks/usePose.js` shuffles each pool like a deck of cards, so every picture shows up once before any repeats. Bamboo, sneeze and stretch are quick moments: Poko says a line and moves on after a few seconds.
+### Adding a new buddy
+1. Make a folder `src/assets/buddies/<id>/` with the same file names as Miso's (`idle.webp`, `working.webp`, …).
+2. Add an entry to `BUDDIES` in `buddies.js` (name, animal, emoji, snack and snack lines).
+3. Optionally add an accent colour in `src/index.css` (see Miso's).
 
-Choose how often he changes under **Poko's energy** in the app:
+## How lively the buddy is
+
+Choose how often they change under **…'s energy** in the app:
 - 😌 **Calm**: every 1–2.5 minutes
 - 🙂 **Lively** (default): every 15–30 seconds
 - 🤪 **Playful**: every 5–8 seconds
 
 Your choice is remembered. Adding `?fast` to the address also starts him in Playful.
-
-## Changing Poko's pictures
-
-To add a picture, put it in `src/assets/buddy/`, import it in `pokoPoses.js`, add it to `PICS`, then add its name to any `POOLS` it should appear in.

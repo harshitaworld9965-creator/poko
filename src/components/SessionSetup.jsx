@@ -9,7 +9,7 @@ function clamp(n, min, max) {
   return Math.min(max, Math.max(min, n))
 }
 
-export default function SessionSetup({ defaults, onStart }) {
+export default function SessionSetup({ defaults, onStart, buddyName = 'Poko' }) {
   const [task, setTask] = useState(defaults.task ?? '')
   const [focusMin, setFocusMin] = useState(String(defaults.focusMin ?? 25))
   const [breakMin, setBreakMin] = useState(String(defaults.breakMin ?? 5))
@@ -69,7 +69,7 @@ export default function SessionSetup({ defaults, onStart }) {
       </div>
 
       <button type="submit" className="btn btn--primary">
-        Start focusing with Poko
+        Start focusing with {buddyName}
       </button>
     </form>
   )

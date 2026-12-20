@@ -5,6 +5,8 @@ import SessionPanel from './components/SessionPanel'
 import ChaiShelf from './components/ChaiShelf'
 import SoundBar from './components/SoundBar'
 import EnergyBar from './components/EnergyBar'
+import BuddyPicker from './components/BuddyPicker'
+import { BUDDIES } from './components/buddies'
 import { useTimer, formatTime } from './hooks/useTimer'
 import { useAway } from './hooks/useAway'
 import { useDayNight } from './hooks/useDayNight'
@@ -14,17 +16,18 @@ import { load, save } from './lib/storage'
 import './App.css'
 
 // phase: setup → focus → celebrate → break → setup …
-// App decides WHAT is happening; Buddy only decides how Poko LOOKS.
+// App decides WHAT is happening; Buddy only decides how the buddy LOOKS.
+// In lines, {name}, {emoji} and {animal} are filled in for the current buddy.
 
 const LINES = {
   start: [
-    'Okay! Let’s do this together 🐼',
+    'Okay! Let’s do this together {emoji}',
     'I’ll be right here working too.',
     'Headphones on. You’ve got this.',
   ],
   cheer: [
     'Look at you go!',
-    'Still here with you 🐼',
+    'Still here with you {emoji}',
     'Tiny steps still count.',
     'Doing great. Sip some water?',
   ],
@@ -33,27 +36,37 @@ const LINES = {
   breakOver: ['Break’s over — go again when you’re ready.', 'Feeling fresh? I’m ready when you are.'],
   stopped: ['That’s okay. We can try again anytime 🌱', 'No worries. I’ll be here.'],
   pet: {
-    setup: ['Hehe, that tickles!', 'Poko loves head pats 🐼', '*happy panda noises*', 'Again! Again!'],
-    focus: ['Hehe! Okay, back to work 🐼', 'A pat! Typing faster now.', 'Fuelled by pats ✨', 'Shh… we’re focusing. (But thank you.)'],
+    setup: ['Hehe, that tickles!', '{name} loves head pats {emoji}', '*happy {animal} noises*', 'Again! Again!'],
+    focus: ['Hehe! Okay, back to work {emoji}', 'A pat! Typing faster now.', 'Fuelled by pats ✨', 'Shh… we’re focusing. (But thank you.)'],
     break: ['Chai AND pats? Perfect break.', 'Mmm, so cozy ☕', 'Best. Break. Ever.'],
     celebrate: ['We earned this pat!', 'Yay yay yay! 🎉', 'Teamwork!'],
   },
-  surprise: {
-    bamboo: ['*munch munch* 🎋', 'Bamboo break! Brain food.', 'Sorry, snack time 🎋'],
+  moment: {
     sneeze: ['Achoo! …excuse me 🙈', 'Achoo! Bless me.', '*sniff* Okay, I’m fine!'],
     stretch: ['Mmmh… big stretch!', 'Stretch with me? 🙆', '*yawwwn* Okay, back to it.'],
+    'friend-sparrow': ['A little sparrow came to visit! 🐦', 'Shh… a sparrow is reading with me.'],
+    'friend-bunny': ['A bunny brought me a carrot! 🥕', 'Visitor! Hi, bunny 🐰'],
+    'friend-cat': ['Shh… kitty is napping here 🐱', 'I’ll just work around the cat.'],
+    'friend-hedgehog': ['Cookie break with my hedgehog friend 🦔', 'Sharing is caring 🍪'],
+    'friend-butterfly': ['A butterfly… on my nose… 🦋', 'Don’t move. Butterfly. 🦋'],
   },
-  hello: ['Hi! I’m Poko. Want to study together?', 'Hello again! What are we working on?'],
+  hello: ['Hi! I’m {name} {emoji} Want to study together?', 'Hello again! What are we working on?'],
+  switched: ['Hi! I’m {name} {emoji} Let’s study together!', '{name} reporting for study duty {emoji}'],
 }
 
 const FIRST_VISIT = !load('poko-visited', false)
 
-const pick = (list) => list[Math.floor(Math.random() * list.length)]
+const START_BUDDY = BUDDIES[load('poko-buddy', 'poko')] ? load('poko-buddy', 'poko') : 'poko'
 
-function awayText(ms) {
+const fill = (text, b) =>
+  text.replaceAll('{name}', b.name).replaceAll('{emoji}', b.emoji).replaceAll('{animal}', b.animal)
+
+const pick = (list, b) => fill(list[Math.floor(Math.random() * list.length)], b)
+
+function awayText(ms, b) {
   const min = Math.round(ms / 60000)
-  if (min < 1) return 'Oh! You’re back 🐼'
-  return `Oh! You’re back 🐼 I dozed off for ${min} min`
+  if (min < 1) return `Oh! You’re back ${b.emoji}`
+  return `Oh! You’re back ${b.emoji} I dozed off for ${min} min`
 }
 
 export default function App() {
@@ -61,6 +74,8 @@ export default function App() {
   const { away, lastReturn } = useAway()
   const { cups, addCup, totalMinutes } = useChaiShelf()
 
+  const [buddyId, setBuddyId] = useState(START_BUDDY)
+  const buddy = BUDDIES[buddyId]
   const [phase, setPhase] = useState('setup')
   const [settings, setSettings] = useState(() =>
     load('poko-settings', { task: '', focusMin: 25, breakMin: 5 })
@@ -83,7 +98,9 @@ export default function App() {
   const [waking, setWaking] = useState(false)
 
   // ----- speech bubble -----
-  const [bubble, setBubble] = useState(() => (FIRST_VISIT ? LINES.hello[0] : LINES.hello[1]))
+  const [bubble, setBubble] = useState(() =>
+    fill(FIRST_VISIT ? LINES.hello[0] : LINES.hello[1], BUDDIES[START_BUDDY])
+  )
   useEffect(() => save('poko-visited', true), [])
   const bubbleTimer = useRef(null)
   function say(text, ms = 5000) {
@@ -100,11 +117,11 @@ export default function App() {
         if (!muted) playChime('focus')
         addCup({ task: settings.task, minutes: settings.focusMin })
         setPhase('celebrate')
-        say(pick(LINES.done), 0)
+        say(pick(LINES.done, buddy), 0)
       } else if (phase === 'break') {
         if (!muted) playChime('break')
         setPhase('setup')
-        say(pick(LINES.breakOver), 8000)
+        say(pick(LINES.breakOver, buddy), 8000)
       }
     },
   })
@@ -115,14 +132,14 @@ export default function App() {
     save('poko-settings', next)
     timer.start(next.focusMin)
     setPhase('focus')
-    say(pick(LINES.start))
+    say(pick(LINES.start, buddy))
   }
 
   function startBreak() {
     unlockAudio()
     timer.start(settings.breakMin)
     setPhase('break')
-    say(pick(LINES.breakStart))
+    say(pick(LINES.breakStart, buddy))
   }
 
   function skipBreak() {
@@ -134,16 +151,24 @@ export default function App() {
     const wasFocus = phase === 'focus'
     timer.stop()
     setPhase('setup')
-    say(wasFocus ? pick(LINES.stopped) : pick(LINES.breakOver))
+    say(wasFocus ? pick(LINES.stopped, buddy) : pick(LINES.breakOver, buddy))
   }
 
-  function petPoko() {
-    say(pick(LINES.pet[phase] ?? LINES.pet.setup), 3000)
+  function changeBuddy(id) {
+    if (id === buddyId) return
+    setBuddyId(id)
+    save('poko-buddy', id)
+    say(pick(LINES.switched, BUDDIES[id]), 4000)
   }
 
-  function pokoSurprise(kind) {
-    const lines = LINES.surprise[kind]
-    if (lines) say(pick(lines), 3200)
+  function petBuddy() {
+    say(pick(LINES.pet[phase] ?? LINES.pet.setup, buddy), 3000)
+  }
+
+  // snack / sneeze / stretch / a friend visiting
+  function buddyMoment(kind) {
+    const lines = kind === 'snack' ? buddy.snackLines : LINES.moment[kind]
+    if (lines) say(pick(lines, buddy), kind.startsWith('friend-') ? 5000 : 3200)
   }
 
   function toggleMute() {
@@ -153,13 +178,13 @@ export default function App() {
     })
   }
 
-  // ----- Poko notices when you come back to the tab -----
+  // ----- the buddy notices when you come back to the tab -----
   useEffect(() => {
     if (!lastReturn || phase !== 'focus' || lastReturn.awayMs < 3000) return
     setWaking(true)
     const id = setTimeout(() => {
       setWaking(false)
-      say(awayText(lastReturn.awayMs))
+      say(awayText(lastReturn.awayMs, buddy))
     }, 1400)
     return () => clearTimeout(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -169,7 +194,7 @@ export default function App() {
   useEffect(() => {
     if (phase !== 'focus' || timer.status !== 'running') return
     const id = setInterval(() => {
-      if (!document.hidden) say(pick(LINES.cheer))
+      if (!document.hidden) say(pick(LINES.cheer, buddy))
     }, 10 * 60 * 1000)
     return () => clearInterval(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -180,15 +205,20 @@ export default function App() {
     const time = formatTime(timer.remaining)
     document.title =
       phase === 'focus'
-        ? `${time} · focusing — Poko`
+        ? `${time} · focusing — ${buddy.name}`
         : phase === 'break'
-          ? `${time} · chai break — Poko`
+          ? `${time} · chai break — ${buddy.name}`
           : phase === 'celebrate'
-            ? '🎉 Done! — Poko'
-            : 'Poko · study buddy'
-  }, [phase, timer.remaining])
+            ? `🎉 Done! — ${buddy.name}`
+            : `${buddy.name} · study buddy`
+  }, [phase, timer.remaining, buddy.name])
 
-  // ----- which picture Poko shows -----
+  // each buddy has their own accent colour (see index.css)
+  useEffect(() => {
+    document.documentElement.dataset.buddy = buddyId
+  }, [buddyId])
+
+  // ----- which moment the buddy is in -----
   let mood = 'idle'
   if (phase === 'focus') {
     if (away || waking) mood = 'away'
@@ -210,7 +240,7 @@ export default function App() {
 
       <header className="topbar">
         <div className="brand">
-          <span className="brand__name">Poko</span>
+          <span className="brand__name">{buddy.name}</span>
           <span className="brand__sub">your study buddy</span>
         </div>
         <div className="topbar__actions">
@@ -231,9 +261,18 @@ export default function App() {
       </header>
 
       <main className="stage">
-        <Buddy mood={mood} bubble={bubble} onPet={petPoko} onSurprise={pokoSurprise} energy={energy} />
+        <Buddy
+          buddy={buddy}
+          mood={mood}
+          bubble={bubble}
+          onPet={petBuddy}
+          onMoment={buddyMoment}
+          energy={energy}
+        />
 
-        {phase === 'setup' && <SessionSetup defaults={settings} onStart={startFocus} />}
+        {phase === 'setup' && (
+          <SessionSetup defaults={settings} onStart={startFocus} buddyName={buddy.name} />
+        )}
 
         {(phase === 'focus' || phase === 'break') && (
           <SessionPanel phase={phase} task={settings.task} timer={timer} onEnd={endEarly} />
@@ -255,8 +294,9 @@ export default function App() {
             </div>
           </section>
         )}
+        <BuddyPicker buddyId={buddyId} onChange={changeBuddy} />
         <SoundBar />
-        <EnergyBar energy={energy} onChange={changeEnergy} />
+        <EnergyBar energy={energy} onChange={changeEnergy} buddyName={buddy.name} />
       </main>
 
       <ChaiShelf cups={cups} totalMinutes={totalMinutes} />

@@ -91,3 +91,14 @@ input {
 :root[data-theme='night'] .buddy__bubble {
   color: #4a3328;
 }
+
+/* Miso the otter: rosy pink sweater */
+:root[data-buddy='miso'] {
+  --accent: #c8566a;
+  --accent-soft: #f6d3d6;
+}
+:root[data-theme='night'][data-buddy='miso'] {
+  --accent: #ee8597;
+  --accent-ink: #2a1c1e;
+  --accent-soft: rgba(238, 133, 151, 0.2);
+}
