@@ -46,7 +46,17 @@ Tap Poko and he squishes, hearts float up, and he says a line that matches what 
 
 ## Poko's poses
 
-`src/components/pokoPoses.js` lists every picture by mood. The first picture in each list is shown when that mood starts. After that, `src/hooks/usePose.js` switches to another picture of the same mood now and then. About 1 in 6 times it plays a short surprise instead (bamboo, sneeze or stretch), and Poko says a line.
+`src/components/pokoPoses.js` lists every picture (`PICS`) and which ones Poko can use at each moment (`POOLS`):
+
+| Moment | Pictures |
+|---|---|
+| Start screen | everything except sleeping and cheering (12) |
+| Focusing | typing, reading, writing, thinking, chai, cookie, head tilt, bamboo, sneeze, stretch (10) |
+| You left the tab | asleep, napping |
+| Chai break | chai, cookie, bamboo, stretch, wave, head tilt, smiling |
+| Session done | cheering, waving |
+
+`src/hooks/usePose.js` shuffles each pool like a deck of cards, so every picture shows up once before any repeats. Bamboo, sneeze and stretch are quick moments: Poko says a line and moves on after a few seconds.
 
 Choose how often he changes under **Poko's energy** in the app:
 - 😌 **Calm**: every 1–2.5 minutes
@@ -57,4 +67,4 @@ Your choice is remembered. Adding `?fast` to the address also starts him in Play
 
 ## Changing Poko's pictures
 
-To add a picture, put it in `src/assets/buddy/`, import it in `pokoPoses.js`, and add it to the right mood list.
+To add a picture, put it in `src/assets/buddy/`, import it in `pokoPoses.js`, add it to `PICS`, then add its name to any `POOLS` it should appear in.

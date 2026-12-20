@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { POSES, SURPRISES, SURPRISE_MOODS } from '../components/pokoPoses'
+import { PICS, POOLS } from '../components/pokoPoses'
 
-// Decides WHICH picture of the current mood Poko shows.
+// Decides WHICH picture Poko shows right now.
 // - When the mood changes, start with that mood's main picture.
-// - Every 1–2.5 minutes, drift to a different picture of the same mood.
-// - Sometimes (about 1 in 6), do a short surprise instead, then carry on.
+// - Then shuffle through every picture in that mood's pool, like a deck
+//   of cards: each one shows up once before any repeats.
+// - "Brief" pictures (bamboo, sneeze, stretch) come with a line and
+//   only last a few seconds.
 //
 // `energy` sets how often he changes:
 //   calm    → every 1–2.5 minutes
@@ -19,11 +21,18 @@ export const ENERGY = {
 
 const rand = (a, b) => a + Math.random() * (b - a)
 
-export function usePose(mood, onSurprise, energy = 'calm') {
-  const [min, max] = ENERGY[energy] ?? ENERGY.calm
-  const gap = () => rand(min, max)
+function shuffle(list) {
+  const a = [...list]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
 
-  const [pose, setPose] = useState({ mood, index: 0, surprise: null })
+export function usePose(mood, onSurprise, energy = 'calm') {
+  const pool = POOLS[mood] ?? POOLS.idle
+  const [state, setState] = useState({ mood, key: pool[0] })
 
   const onSurpriseRef = useRef(onSurprise)
   useEffect(() => {
@@ -31,49 +40,43 @@ export function usePose(mood, onSurprise, energy = 'calm') {
   })
 
   useEffect(() => {
-    setPose({ mood, index: 0, surprise: null })
-
-    const count = POSES[mood].length
-    const canSurprise = SURPRISE_MOODS.includes(mood)
-    if (count < 2 && !canSurprise) return
-
+    const [min, max] = ENERGY[energy] ?? ENERGY.calm
+    let current = pool[0]
+    let deck = []
     let timer
-    const scheduleNext = () => {
-      timer = setTimeout(step, gap())
+
+    setState({ mood, key: current })
+    if (pool.length < 2) return
+
+    const draw = () => {
+      if (deck.length === 0) {
+        deck = shuffle(pool)
+        // never show the same picture twice in a row
+        if (deck[deck.length - 1] === current) deck.unshift(deck.pop())
+      }
+      return deck.pop()
     }
 
     const step = () => {
-      // nobody's watching: don't waste a surprise
-      if (document.hidden) return scheduleNext()
-
-      if (canSurprise && Math.random() < 0.18) {
-        const s = SURPRISES[Math.floor(Math.random() * SURPRISES.length)]
-        setPose((p) => ({ ...p, surprise: s.key }))
-        onSurpriseRef.current?.(s.key)
-        timer = setTimeout(() => {
-          setPose((p) => ({ ...p, surprise: null }))
-          scheduleNext()
-        }, s.duration)
+      // nobody's watching: wait, don't use up the deck
+      if (document.hidden) {
+        timer = setTimeout(step, rand(min, max))
         return
       }
+      current = draw()
+      setState({ mood, key: current })
 
-      // a different picture from the same mood (never the same one twice)
-      setPose((p) => {
-        if (count < 2) return p
-        let next = p.index
-        while (next === p.index) next = Math.floor(Math.random() * count)
-        return { ...p, index: next }
-      })
-      scheduleNext()
+      const brief = PICS[current].brief
+      if (brief) onSurpriseRef.current?.(current)
+      timer = setTimeout(step, brief ? Math.min(brief, max) : rand(min, max))
     }
 
-    scheduleNext()
+    timer = setTimeout(step, rand(min, max))
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mood, energy])
 
-  // right after a mood change, before the reset lands, use the main picture
-  if (pose.mood !== mood) return POSES[mood][0]
-  if (pose.surprise) return SURPRISES.find((s) => s.key === pose.surprise)
-  return POSES[mood][pose.index] ?? POSES[mood][0]
+  // right after a mood change, before the effect runs, use the main picture
+  const key = state.mood === mood ? state.key : pool[0]
+  return { key, ...PICS[key] }
 }
