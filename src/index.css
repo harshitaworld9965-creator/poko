@@ -102,3 +102,15 @@ input {
   --accent-ink: #2a1c1e;
   --accent-soft: rgba(238, 133, 151, 0.2);
 }
+
+/* Eucy the koala: sage green hoodie */
+:root[data-buddy='eucy'] {
+  --accent: #5d8659;
+  --accent-ink: #f6fbf2;
+  --accent-soft: #dbe8d3;
+}
+:root[data-theme='night'][data-buddy='eucy'] {
+  --accent: #9cc590;
+  --accent-ink: #1c241a;
+  --accent-soft: rgba(156, 197, 144, 0.2);
+}

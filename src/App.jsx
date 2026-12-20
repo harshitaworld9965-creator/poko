@@ -44,6 +44,8 @@ const LINES = {
   moment: {
     sneeze: ['Achoo! …excuse me 🙈', 'Achoo! Bless me.', '*sniff* Okay, I’m fine!'],
     stretch: ['Mmmh… big stretch!', 'Stretch with me? 🙆', '*yawwwn* Okay, back to it.'],
+    'idle-yawn': ['*yaaawn*… sorry 🥱', 'So cozy… must… stay… awake.'],
+    'working-doze': ['*snrk*… I’m awake! I’m awake!', 'Just resting my eyes… 😴', 'Wha—? Yes! Working!'],
     'friend-sparrow': ['A little sparrow came to visit! 🐦', 'Shh… a sparrow is reading with me.'],
     'friend-bunny': ['A bunny brought me a carrot! 🥕', 'Visitor! Hi, bunny 🐰'],
     'friend-cat': ['Shh… kitty is napping here 🐱', 'I’ll just work around the cat.'],

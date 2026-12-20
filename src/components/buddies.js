@@ -37,6 +37,15 @@ export const BUDDIES = {
     snackLines: ['*nom nom* fishy snack 🐟', 'Fish break! Don’t tell anyone.', 'Brain food 🐟'],
     pics: picturesFor('miso'),
   },
+  eucy: {
+    id: 'eucy',
+    name: 'Eucy',
+    animal: 'koala',
+    emoji: '🐨',
+    snack: 'eucalyptus leaves',
+    snackLines: ['*munch* eucalyptus time 🌿', 'Leafy snack, sleepy brain 🌿', 'Mmm… leaves. Then nap? No! Work.'],
+    pics: picturesFor('eucy'),
+  },
 }
 
 export const BUDDY_IDS = Object.keys(BUDDIES)
@@ -46,10 +55,12 @@ const ALT = {
   idle: '{name} smiling at you from the little desk',
   'idle-wave': '{name} waving hello',
   'idle-tilt': '{name} tilting their head curiously',
+  'idle-yawn': '{name} yawning and rubbing one eye',
   working: '{name} typing on the laptop, very focused',
   'working-read': '{name} reading a book and turning a page',
   'working-write': '{name} writing in a notebook',
   'working-think': '{name} thinking with a pencil on their chin',
+  'working-doze': '{name} nodding off over the laptop, one eye still open',
   away: '{name} asleep with their head on the desk',
   'away-nap': '{name} napping on the books',
   'away-blanket': '{name} asleep, wrapped in a cozy blanket',
@@ -76,7 +87,7 @@ export function altFor(buddy, key) {
 }
 
 // Quick moments: the buddy says a line, then moves on sooner (ms).
-export const BRIEF = { snack: 5000, sneeze: 3000, stretch: 4000 }
+export const BRIEF = { snack: 5000, sneeze: 3000, stretch: 4000, 'idle-yawn': 3500, 'working-doze': 4000 }
 export const FRIEND_TIME = 7000
 
 // Which pictures can appear at each moment. The FIRST one shows as soon
@@ -87,17 +98,17 @@ const POOLS = {
     'idle', 'idle-wave', 'idle-tilt',
     'working', 'working-read', 'working-write', 'working-think',
     'break', 'break-cookie',
-    'snack', 'sneeze', 'stretch',
+    'snack', 'sneeze', 'stretch', 'idle-yawn',
   ],
   working: [
     'working', 'working-read', 'working-write', 'working-think',
     'break', 'break-cookie', 'idle-tilt',
-    'snack', 'sneeze', 'stretch',
+    'snack', 'sneeze', 'stretch', 'working-doze',
   ],
   away: ['away', 'away-nap', 'away-blanket', 'away-laptop'],
   break: [
     'break', 'break-cookie', 'break-dumpling',
-    'snack', 'stretch', 'idle-wave', 'idle-tilt', 'idle',
+    'snack', 'stretch', 'idle-wave', 'idle-tilt', 'idle', 'idle-yawn',
   ],
   done: ['done', 'done-dance', 'done-confetti', 'done-trophy', 'idle-wave'],
 }

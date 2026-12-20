@@ -523,7 +523,7 @@
 
 .picker__options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: 0.5rem;
 }
 
@@ -592,6 +592,9 @@
 }
 
 .picker__option--wide {
+  /* spans the row only when it would otherwise sit alone */
+}
+.picker__options > .picker__option--wide:nth-child(odd) {
   grid-column: 1 / -1;
 }
 
