@@ -116,3 +116,15 @@
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   will-change: transform, opacity;
 }
+
+/* sparkly ring when a new buddy pops in */
+.buddy__poof {
+  position: absolute;
+  inset: 18% 18% 22%;
+  z-index: 2;
+  border-radius: 50%;
+  border: 6px dotted var(--accent);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}

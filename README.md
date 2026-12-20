@@ -49,6 +49,7 @@ Tap Poko and he squishes, hearts float up, and he says a line that matches what 
 Pick your study buddy in the app under **Who's studying with you?**
 - 🐼 **Poko** the panda: 26 pictures, including friends who visit
 - 🦦 **Miso** the otter: 15 pictures, with a pink accent colour
+- 🎲 **Surprise me**: they take turns. A different buddy pops in now and then with a bouncy entrance and a line ("Miso's turn! 🦦"). How often depends on the energy setting: Calm every 5–10 min, Lively every 1–2 min, Playful every 20–40 s. Swaps are skipped while you're away or celebrating.
 
 Everything is set up in `src/components/buddies.js`:
 - Pictures are loaded automatically from `src/assets/buddies/<buddy>/`. The file name says what the picture is (`idle`, `working-read`, `done-dance`, `friend-cat`…).

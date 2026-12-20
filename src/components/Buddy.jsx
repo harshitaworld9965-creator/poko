@@ -87,11 +87,34 @@ export default function Buddy({ buddy, mood = 'idle', bubble = '', onPet, onMome
 
   // A little reaction whenever the mood changes (outer layer),
   // so it never fights with the breathing.
+  const lastBuddy = useRef(buddy.id)
   useGSAP(
     () => {
+      const swapped = lastBuddy.current !== buddy.id
+      lastBuddy.current = buddy.id
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        if (mood === 'done') {
+        if (swapped) {
+          // a new buddy pops in: drop in from small with a bouncy landing
+          gsap.fromTo(
+            '.buddy__react',
+            { scale: 0.4, y: -40, rotation: -8, autoAlpha: 0 },
+            {
+              scale: 1,
+              y: 0,
+              rotation: 0,
+              autoAlpha: 1,
+              duration: 0.8,
+              ease: 'back.out(1.8)',
+              transformOrigin: '50% 90%',
+            }
+          )
+          gsap.fromTo(
+            '.buddy__poof',
+            { scale: 0.3, autoAlpha: 1 },
+            { scale: 1.6, autoAlpha: 0, duration: 0.7, ease: 'power2.out' }
+          )
+        } else if (mood === 'done') {
           gsap.fromTo(
             '.buddy__react',
             { rotation: 0, y: 0 },
@@ -140,6 +163,7 @@ export default function Buddy({ buddy, mood = 'idle', bubble = '', onPet, onMome
       )}
 
       <div className="buddy__glow" aria-hidden="true" />
+      <div className="buddy__poof" aria-hidden="true" />
 
       <button
         type="button"

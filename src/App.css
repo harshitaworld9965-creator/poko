@@ -590,3 +590,13 @@
   font-size: 0.8rem;
   color: var(--ink-soft);
 }
+
+.picker__option--wide {
+  grid-column: 1 / -1;
+}
+
+.picker__avatar--dice {
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+}
